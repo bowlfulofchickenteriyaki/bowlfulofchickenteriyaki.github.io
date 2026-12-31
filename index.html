@@ -17,8 +17,11 @@
 #deck.classic #tracks button:active{transform:none;background:#1268dc;color:white}
 #deck.classic #tracks p:before{content:"MP3  ·  M4A";display:block;font:bold 14px Arial;color:#355581;margin-bottom:5px}
 #deck.classic #cdnote{border-top:1px solid #aab5c3}
+#credits{background:#edf2fa;color:#354765;font:12px/1.65 system-ui;text-align:center;padding:7px;border-top:1px solid #adbed4}
+#credits a{color:#124d94}
+@media(min-width:560px) and (max-height:470px) and (orientation:landscape){#credits{grid-row:4;grid-column:1/-1}}
 </style>
-  <script type="module" crossorigin src="./index-nzObBvuX.js"></script>
+  <script type="module" crossorigin src="./index-DTWuldmn.js"></script>
   <link rel="stylesheet" crossorigin href="./index-CVRYVEIR.css">
 </head>
 <body>
@@ -53,6 +56,7 @@
 <div id="cdkeys"><button id="previous" aria-label="이전 곡">◀◀</button><button id="toggle" aria-label="재생">▶</button><button id="next" aria-label="다음 곡">▶▶</button><button id="plus" aria-label="음악 추가">＋ ADD</button></div>
 <div id="trackhead">Playlist <span id="total">00</span></div>
 <section id="tracks"></section>
+<div id="credits">Claude Debussy · Arabesque No. 1<br>피아노 Patrizia Prati · <a href="https://commons.wikimedia.org/wiki/File:Claude_Debussy_-_Premi%C3%A8re_Arabesque_-_Patrizia_Prati.ogg" target="_blank" rel="noopener">원본</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · OGG → MP3</div>
 <div id="cdnote" role="status"></div>
 </dialog>
 <dialog id="portrait" aria-label="책상 위 액자"><img id="largePrint" src="./train-portrait.png" width="1086" height="1448" fetchpriority="low" decoding="async" alt="지하철에서 함께 찍은 두 사람의 픽셀 캐릭터 그림"><button aria-label="사진 닫기">×</button></dialog>
