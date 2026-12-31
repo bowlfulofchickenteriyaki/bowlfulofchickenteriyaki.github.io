@@ -1,4 +1,4 @@
-import * as nightFilm from './coast-credits.js?v=2';
+import * as nightFilm from './coast-credits.js?v=letter';
 let filmEnded=false, previousTray=true;
 function seatFilm(){filmEnded=false;previousTray=Ao.hidden;Ao.hidden=true;if(!xt.paused)xt.pause();nightFilm.begin();x1=-1;}
 function leaveFilm(){nightFilm.stop();Ao.hidden=previousTray;filmEnded=false;x1=-1;fo=true;}
