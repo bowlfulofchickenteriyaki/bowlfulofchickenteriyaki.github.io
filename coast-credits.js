@@ -109,9 +109,22 @@ if(t>6&&t<7.5){let x=204-(t-6)*82,y=6+(t-6)*24;for(let i=0;i<29;i++){c.globalAlp
 
 // Ambience only. Filtered noise for rails and surf, chirps in the grass.
 let audio,master,levels=[],sources=[];
-function unlock(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume().catch(()=>{})}catch{}}
-
-export function arm(){unlock()}
+let primed=false;
+function unlock(){
+ try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch{}
+ try{
+  if(!audio||audio.state==='closed'){audio=new (window.AudioContext||window.webkitAudioContext)();primed=false}
+  if(audio.state!=='running')audio.resume().catch(()=>{});
+  if(!primed||audio.state!=='running'){
+   const pulse=audio.createBufferSource();pulse.buffer=audio.createBuffer(1,1,audio.sampleRate);pulse.connect(audio.destination);pulse.onended=()=>pulse.disconnect();pulse.start(0);primed=true;
+  }
+ }catch{}
+ return audio
+}
+export function arm(){return unlock()}
+// A touch can finish after the initial pointer event. Retry only a requested session.
+function recover(){if(audio&&!document.hidden&&audio.state!=='running')unlock()}
+for(const event of ['touchend','pointerup','click','keydown','pageshow'])window.addEventListener(event,recover,{capture:true,passive:true});
 function sound(){if(!audio||master)return;try{
 master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
 const buffer=audio.createBuffer(1,audio.sampleRate*6,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
@@ -122,11 +135,11 @@ function silence(){if(!master)return;let bus=master;bus.gain.setTargetAtTime(0,a
 function mix(t){if(!master)return;let rail=(.18+.82*ease(t/5))*(1-ease((t-55)/10))*(1-.7*ease((t-6)/3)+.7*ease((t-10)/4)),surf=ease((t-44)/16),grass=1-ease((t-6)/7)+.48*ease((t-65)/10),wave=.5+.38*sin(t*1.35)+.12*sin(t*2.1),beat=mod(t,.69),tap=Math.exp(-beat*18)+.73*Math.exp(-mod(t-.135,.69)*21);
 let chirp=(x,p)=>Math.max(0,sin(x*6.28/p))**6*Number(mod(x,2.7)<1.3);
 let values=[.49*rail,.29*rail*tap,.16*surf*wave+.022*rail,.26*surf*(1-wave*.58),.078*grass*chirp(t,.158),.05*grass*chirp(t+1.5,.193)];
-levels.forEach((g,i)=>g.setTargetAtTime(values[i],audio.currentTime,.022));master.gain.setTargetAtTime(paused||document.hidden?0:ease(t/2)*(1-(.56*ease((t-85)/6)+.44*ease((t-108)/6))),audio.currentTime,.055)}
-export function begin(){time=0;frame=-1;last=performance.now();active=true;paused=false;sound()}
+levels.forEach((g,i)=>g.setTargetAtTime(values[i],audio.currentTime,.022));master.gain.setTargetAtTime(paused||document.hidden?0:1.55*ease(t/2)*(1-(.56*ease((t-85)/6)+.44*ease((t-108)/6))),audio.currentTime,.055)}
+export function begin(){time=0;frame=-1;last=performance.now();active=true;paused=false;unlock();sound()}
 export function stop(){active=false;silence();frame=-1;paused=false}
 export function pause(value){if(!value)unlock();paused=value;last=performance.now();mix(time)}
-document.addEventListener('visibilitychange',()=>{last=performance.now();if(active)mix(time)});window.addEventListener('pagehide',()=>{if(master)master.gain.value=0});
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(active&&!paused&&!document.hidden)recover();if(active)mix(time)});window.addEventListener('pagehide',()=>{if(master)master.gain.value=0});
 export function tick(){if(!active)return false;let now=performance.now();if(!paused&&!document.hidden)time+=Math.max(0,(now-last)/1000);last=now;mix(time);return time>=END}
 export function dim(){return active?.84*ease(time/2.55)*(1-ease((time-(END-3))/3)):0}
 // Two independent exposures. The incoming camera is already moving during the dissolve.
