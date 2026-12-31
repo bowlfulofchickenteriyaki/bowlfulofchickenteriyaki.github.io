@@ -30,7 +30,13 @@ const edge='#100f25',fur=small?'#28263d':'#fff0ce',shade=small?'#1b1930':'#e5b98
 const stride=sin(t*(small?14:11)),rise=run?-round(Math.abs(stride)*4):0,wag=sin(t*(small?6.7:4.8))*(sleep?.15:1),blink=mod(t+(small?.85:0),small?3.45:4.55)<.17;
 function tail(){const tx=small?17+4*wag:12+3*wag,ty=-18+rise+round(wag*2);let path=small?[[5,-10+rise],[14,-12+rise],[tx+5,ty],[tx+6,ty-7],[tx+3,ty-11],[tx-2,ty-9]]:[[4,-9+rise],[12,-9+rise],[tx+6,ty+5],[tx+6,ty],[tx+3,ty-4],[tx-3,ty-4],[tx-5,ty],[tx-2,ty+2]];
 for(let [radius,col] of [[small?4:6,edge],[small?2:4,shade],[small?1:3,fur]])for(let i=1;i<path.length;i++){let [a,b]=path[i-1],[u,v]=path[i];line(a-radius,b-radius,u-radius,v-radius,col,2*radius+1)}
-r(tx+3,ty-4,3,2,light);r(tx+4,ty-2,2,3,light);if(small)r(tx-3,ty-11,5,3,'#cea179')}
+if(!small){
+ // Inner curl and the feathered tip of the Jindo tail.
+ ellipse(tx+1,ty,5,4,'#c28f76');ellipse(tx+1,ty+1,4,3,'#966e65');
+ r(tx-6,ty-2,5,5,fur);r(tx-5,ty+1,6,3,fur);r(tx-4,ty+4,5,1,shade);
+ r(tx-4,ty,4,1,light);r(tx+4,ty+3,3,2,shade);r(tx+6,ty-2,1,5,light);
+ }else{line(tx+6,ty-8,tx+7,ty-3,'#8a7994',2);line(tx+6,ty-2,tx+2,ty+3,'#665777',2);r(tx+1,ty-12,4,2,'#a28c96')}
+ r(tx+3,ty-4,3,2,light);r(tx+4,ty-2,2,3,light);if(small)r(tx-3,ty-11,5,3,'#cea179')}
 if(!back)tail();
 for(let j of [-1,1]){let xx=j*7+round(run?j*stride*4:0),yy=run?-round(Math.max(0,j*cos(t*(small?14:11)))*5):0;line(j*6-3,-12+rise,xx-3,yy-6,edge,7);ellipse(xx,yy-4,4,3,edge);ellipse(xx,yy-4,3,2,small?'#ffcd8f':fur);r(xx-1,yy-4,1,2,shade);r(xx+1,yy-4,1,2,shade)}
 local(0,rise,1,()=>{
@@ -38,10 +44,11 @@ ellipse(0,-14,small?12:14,11,edge);ellipse(0,-14,small?10:12,9,shade);ellipse(-1
 for(let j of [-1,1]){r(j*9-1,-15,3,3,light);r(j*7-1,-11,2,2,shade);r(j*6,-8,2,1,tan)}
 if(!back){ellipse(0,-14,6,8,small?'#efb781':light);r(-3,-14,7,5,cream);r(-2,-10,5,2,cream)}
 });
-local(round(sin(t*1.5+(small?1:0))*1.3),rise+(sleep?8:round(sin(t*2)*1.1)),1,()=>{
+local(round(sin(t*1.5+(small?1:0))*1.3),rise+(sleep?round(8*(1-ease((t-1.5)/.5))):round(sin(t*2)*1.1)),1,()=>{
 for(let j of [-1,1]){let flick=sin(t*3.3+j*1.7+(small?1:0))>.9?2:0;let tip=(small?23:16)+flick;for(let a=0;a<21;a++){let mid=round(j*(tip-a*(small?.46:.22))),w=round(a*(small?.48:.45)),z=-52+a+flick;r(mid-w-1,z,2*w+3,1,edge);if(a>=2)r(mid-w+1,z,2*w-1,1,fur);if(a>=5){let d=round((a-5)*.34);r(mid-d,z,d*2+1,1,back?(small?'#423952':'#f4d5ab'):blush);if(a>9)r(mid-d+1,z,2,1,back?shade:small?'#773f58':'#c67572')}}}
 ellipse(0,-29,20,16,edge);ellipse(0,-29,18,14,shade);ellipse(-1,-31,17,12,fur);
 for(let j of [-1,1]){let a=j*17;r(a-2,-28,5,5,edge);r(a-2,-30,5,5,fur);r(a-1,-25,3,1,shade);r(j*13-2,-37,3,2,light);r(j*11-2,-39,3,1,light);r(j*8-1,-19,3,2,shade)}
+if(small&&back){for(let j of [-1,1]){line(j*22,-49,j*20,-37,'#857596',2);line(j*19,-36,j*17,-32,light,2);r(j*12,-39,4,2,'#6b6582');r(j*15,-25,3,2,'#a57969')}r(-7,-42,15,1,'#9785a5')}
 r(-6,-42,7,1,light);r(-9,-41,4,1,light);
 if(back){for(let j of [-1,1]){r(j*12-2,-24,5,2,shade);r(j*9-1,-22,4,2,shade);r(j*6-1,-20,3,2,shade);r(j*15-1,-30,2,3,light)}r(-3,-18,7,2,small?'#60546b':'#fff5d9');return}
 for(let j of [-1,1]){let a=j*10;ellipse(a,-36,3,2,tan);r(a-1,-37,3,1,small?'#ffcf8d':light);if(sleep||blink){r(a-4,-29,9,2,edge);r(a-3,-28,6,2,edge)}else{let w=small?5:4;ellipse(a,-29,w,w+1,edge);r(a-2,-27,5,2,'#4b3142');r(a-2,-32,3,3,'#fff9da');r(a+2,-29,1,1,'#efa986')}
@@ -150,16 +157,16 @@ function credits(ctx,t){
  ctx.globalAlpha=opacity;ctx.fillStyle='#0e1634';ctx.fillRect(0,215,500,25);
  for(let j=0;j<64;j++){ctx.fillStyle=j%5?'#253058':'#65557d';ctx.fillRect(round(rand(j*9)*500+4*sin(a+j)),216+round(rand(j+33)*23),4+round(rand(j)*17),2)}
  ctx.textAlign='center';ctx.textBaseline='middle';
- let top=round(260-Math.min(620,a*35));
+ let top=round(260-Math.min(650,a*36));
  function title(s,y,size,color=cream){const b=y+top;if(b<0||b>240)return;ctx.globalAlpha=opacity*ease(b/30)*ease((240-b)/38);ctx.font='bold '+size+'px "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", sans-serif';ctx.fillStyle=color;ctx.fillText(s,250,b,440)}
  const warm='#eda282';
  title('바다로 가는 밤기차',0,31);title('N I G H T    C O A S T    E X P R E S S',36,13,'#b6c1e7');
  title('출 연',103,17,warm);title('두 사람',136,24);title('하얀 진돗개와 작은 치와와',172,22);
  title('소 리',239,17,warm);title('기차 바퀴  ·  풀벌레  ·  파도',273,21);
  title('제 작',337,17,warm);title('달잠극장',371,25);
- const y=top+453;ctx.globalAlpha=opacity*ease((240-y)/34);
+ const y=top+493;ctx.globalAlpha=opacity*ease((240-y)/34);
  function paw(x,h,size,col){ctx.save();ctx.translate(x,h);ctx.scale(size,size);ctx.fillStyle=col;for(let [u,v,w,b] of [[-9,-8,4,5],[-4,-12,4,6],[2,-12,4,6],[7,-8,4,5],[-4,-4,8,3],[-7,-1,14,6],[-6,5,5,2],[1,5,5,2]])ctx.fillRect(u,v,w,b);ctx.restore()}
- paw(235,y,1.2,cream);paw(265,y-5,.9,'#dd996f');title('끝',501,23);ctx.restore()
+ paw(235,y,1.2,cream);paw(265,y-5,.9,'#dd996f');title('끝',531,23);ctx.restore()
 }
 function render(t){let i=0;while(i<8&&t>=shots[i+1])i++;let start=shots[i],d=i===1||i===2||i===4?.78:1.45,age=t-start;
 if(i&&age<d){view(i-1,t-shots[i-1]);prev.drawImage(plate,0,0);view(i,age);
