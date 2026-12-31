@@ -126,42 +126,73 @@ export function arm(){return unlock()}
 // A touch can finish after the initial pointer event. Retry only a requested session.
 function recover(){if(audio&&!document.hidden&&audio.state!=='running')unlock()}
 for(const event of ['touchend','pointerup','click','keydown','pageshow'])window.addEventListener(event,recover,{capture:true,passive:true});
-// Render the same six noise bands once for native media playback on WebKit.
-let track=null,rendering=false,useTrack=false,requesting=false,waitingSeat=false;
-const bands=[['lowpass',170,.6],['bandpass',460,1.6],['bandpass',930,.72],['lowpass',360,.7],['bandpass',3700,26],['bandpass',4480,32]];
-function sceneLevels(t){let rail=(.18+.82*ease(t/5))*(1-ease((t-55)/10))*(1-.7*ease((t-6)/3)+.7*ease((t-10)/4)),surf=ease((t-44)/16),grass=1-ease((t-6)/7)+.48*ease((t-65)/10),wave=.5+.38*sin(t*1.35)+.12*sin(t*2.1),beat=mod(t,.69),tap=Math.exp(-beat*18)+.73*Math.exp(-mod(t-.135,.69)*21);
-let chirp=(x,p)=>Math.max(0,sin(x*6.28/p))**6*Number(mod(x,2.7)<1.3);
-let values=[.49*rail,.29*rail*tap,.16*surf*wave+.022*rail,.26*surf*(1-wave*.58),.078*grass*chirp(t,.158),.05*grass*chirp(t+1.5,.193)];
-return values}
-function envelope(t){return ease(t/2)*(1-(.56*ease((t-85)/6)+.44*ease((t-108)/6)))}
-function waveFile(data,rate){
- const bytes=new ArrayBuffer(44+data.length*2),v=new DataView(bytes),tag=(a,s)=>{for(let i=0;i<s.length;i++)v.setUint8(a+i,s.charCodeAt(i))};
- tag(0,'RIFF');v.setUint32(4,bytes.byteLength-8,true);tag(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,data.length*2,true);
- for(let i=0;i<data.length;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,data[i]))*32767),true);
- return new Blob([bytes],{type:'audio/wav'})
-}
-async function prepareMedia(){
- if(rendering||track||!(/AppleWebKit/.test(navigator.userAgent)&&(!/Chrome|Chromium|Edg/.test(navigator.userAgent)||/iPhone|iPad|iPod/.test(navigator.userAgent))))return;
- rendering=true;
+// Single synced mix. Use the same train, crickets and waves via media or Web Audio.
+const filmURL=new URL('./night-rail-48.mp3',import.meta.url).href;
+let track=null,useTrack=false,requesting=false,waitingSeat=false;
+let decoded=null,loading=null,playing=null,decodingFailed=false;
+function prepareMedia(){
+ if(track)return;
  try{
- const rate=22050,Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new Offline(1,rate*END,rate),noise=ctx.createBuffer(1,rate*6,rate),samples=noise.getChannelData(0);
- for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
- const gains=bands.map(([type,f,q])=>{const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(g);g.connect(ctx.destination);s.start(0,Math.random()*5);return g.gain});
- for(let k=0;k<=END*40;k++){let t=k/40,values=sceneLevels(t);for(let j=0;j<6;j++)gains[j].linearRampToValueAtTime(values[j]*envelope(t)*1.18,t)}
- const result=await ctx.startRendering(),media=new Audio();media.setAttribute('playsinline','');media.preload='auto';media.src=URL.createObjectURL(waveFile(result.getChannelData(0),rate));media.load();track=media;
- }catch{ /* Real-time Web Audio remains available. */ }finally{rendering=false}
+  const media=new Audio();media.preload='auto';media.setAttribute('playsinline','');
+  media.src=filmURL;media.load();track=media
+ }catch{}
 }
-export function prepareCinema(){unlock();prepareMedia()}
 function playNative(){
  if(!track||requesting||document.hidden)return;
  requesting=true;const el=track;
- try{el.currentTime=useTrack?time:0;el.play().then(()=>{if(!useTrack||!active||paused||document.hidden){el.pause();el.currentTime=0}else if(Math.abs(el.currentTime-time)>.35)el.currentTime=time}).catch(()=>{if(useTrack&&active&&!paused&&!document.hidden){useTrack=false;sound();mix(time)}}).finally(()=>{requesting=false})}catch{requesting=false;useTrack=false;if(active)sound()}
+ function fail(){if(useTrack&&active&&!paused&&!document.hidden){useTrack=false;el.pause();mix(time)}}
+ try{
+  el.currentTime=useTrack?time:0;
+  Promise.resolve(el.play()).then(()=>{
+   if(!useTrack||!active||paused||settle>0||document.hidden){el.pause();el.currentTime=0}
+   else if(Math.abs(el.currentTime-time)>.35)el.currentTime=time
+  }).catch(fail).finally(()=>{requesting=false})
+ }catch{requesting=false;fail()}
 }
-export function armSeat(){prepareCinema();waitingSeat=true;if(!active){if(track)track.muted=false;playNative()}setTimeout(()=>{if(!active)waitingSeat=false},5000)}
-export function nativePlaying(){return useTrack&&track&&!track.paused}
+export function prepareCinema(){unlock();prepareMedia()}
+export function armSeat(){
+ prepareCinema();waitingSeat=true;
+ if(!active){if(track)track.muted=false;playNative()}
+ setTimeout(()=>{if(!active)waitingSeat=false},5000)
+}
+export function nativePlaying(){return useTrack&&track&&!track.paused&&!track.error}
 function resumeSeat(){if(waitingSeat&&!active&&track&&track.paused)playNative()}
 window.addEventListener('touchend',resumeSeat,{capture:true,passive:true});
 window.addEventListener('click',resumeSeat,{capture:true,passive:true});
+function endBuffer(){
+ if(!playing)return;
+ const {src,bus}=playing;playing=null;
+ try{bus.gain.setTargetAtTime(0,audio.currentTime,.009);src.stop(audio.currentTime+.055)}catch{}
+}
+function mix(t){
+ if(!active||paused||document.hidden||useTrack||settle>0||t>=END||!audio){
+  endBuffer();if(master)silence();return
+ }
+ if(!decoded){
+  if(!loading&&!decodingFailed){
+   loading=fetch(filmURL).then(res=>{if(!res.ok)throw Error('Audio unavailable');return res.arrayBuffer()})
+    .then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{decoded=buf;mix(time)})
+    .catch(()=>{decodingFailed=true}).finally(()=>{loading=null})
+  }
+  sound();mixNoise(t);return
+ }
+ if(master)silence();
+ if(playing&&Math.abs(audio.currentTime-playing.origin-t)<.32)return;
+ endBuffer();
+ if(t>=decoded.duration)return;
+ const src=audio.createBufferSource(),bus=audio.createGain();
+ src.buffer=decoded;bus.gain.value=0;src.connect(bus);bus.connect(audio.destination);
+ const now=audio.currentTime;bus.gain.setTargetAtTime(1,now,.012);
+ src.onended=()=>{src.disconnect();bus.disconnect()};
+ src.start(now,t);playing={src,bus,origin:now-t}
+}
+// Last resort for a missing media asset. Accentuate paired rail joints in the phone midrange.
+const bands=[['lowpass',170,.6],['bandpass',740,2.4],['bandpass',930,.72],['lowpass',360,.7],['bandpass',3700,26],['bandpass',4480,32]];
+function sceneLevels(t){let rail=(.18+.82*ease(t/5))*(1-ease((t-55)/10))*(1-.7*ease((t-6)/3)+.7*ease((t-10)/4)),surf=ease((t-44)/16),grass=1-ease((t-6)/7)+.48*ease((t-65)/10),wave=.5+.38*sin(t*1.35)+.12*sin(t*2.1),beat=mod(t,.69),tap=Math.exp(-beat*18)+.73*Math.exp(-mod(t-.135,.69)*21);
+let chirp=(x,p)=>Math.max(0,sin(x*6.28/p))**6*Number(mod(x,2.7)<1.3);
+let values=[.43*rail,.65*rail*tap,.16*surf*wave+.022*rail,.26*surf*(1-wave*.58),.078*grass*chirp(t,.158),.05*grass*chirp(t+1.5,.193)];
+return values}
+function envelope(t){return ease(t/2)*(1-(.56*ease((t-85)/6)+.44*ease((t-108)/6)))}
 function sound(){if(!audio||master)return;try{
 master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
 const buffer=audio.createBuffer(1,audio.sampleRate*6,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
@@ -169,7 +200,7 @@ for(let [type,hz,q] of bands){
 const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain();g.gain.value=0;src.buffer=buffer;src.loop=true;filter.type=type;filter.frequency.value=hz;filter.Q.value=q;src.connect(filter);filter.connect(g);g.connect(master);src.start(0,Math.random()*5);sources.push(src);levels.push(g.gain)}
 }catch{silence()}}
 function silence(){if(!master)return;let bus=master;bus.gain.setTargetAtTime(0,audio.currentTime,.04);for(let src of sources)src.stop(audio.currentTime+.24);setTimeout(()=>bus.disconnect(),400);sources=[];levels=[];master=null}
-function mix(t){if(!master)return;const values=sceneLevels(t);levels.forEach((g,i)=>g.setTargetAtTime(values[i],audio.currentTime,.022));master.gain.setTargetAtTime(paused||document.hidden||settle>0?0:1.55*envelope(t),audio.currentTime,.055)}
+function mixNoise(t){if(!master)return;const values=sceneLevels(t);levels.forEach((g,i)=>g.setTargetAtTime(values[i],audio.currentTime,.022));master.gain.setTargetAtTime(paused||document.hidden||settle>0?0:1.55*envelope(t),audio.currentTime,.055)}
 // Hold the saved frame during the move into the seat.
 const bookmark='daljam.train.lastFrame.v1';
 let saved=0,stored=0,settle=0;
@@ -179,13 +210,13 @@ function remember(finished=false){
  saved=stored=finished?0:Math.min(time,END-.001);
  try{if(saved)localStorage.setItem(bookmark,String(saved));else localStorage.removeItem(bookmark)}catch{}
 }
-export function begin(){time=saved;settle=time>0?1.3:0;frame=-1;last=performance.now();active=true;waitingSeat=false;paused=false;unlock();useTrack=!!track&&!track.error;if(useTrack){track.muted=!!settle;playNative()}else sound()}
-export function stop(){remember(time>=END);active=false;waitingSeat=false;if(track)track.pause();useTrack=false;silence();frame=-1;paused=false}
-export function pause(value){if(!value)unlock();paused=value;remember();last=performance.now();if(useTrack){if(value)track.pause();else playNative()}mix(time)}
-document.addEventListener('visibilitychange',()=>{last=performance.now();if(!active)return;remember();if(useTrack){if(document.hidden)track.pause();else if(!paused)playNative()}else if(!paused&&!document.hidden)recover();mix(time)});
-window.addEventListener('pagehide',()=>{remember();if(track)track.pause();if(master)master.gain.value=0});
-window.addEventListener('pageshow',()=>{last=performance.now();if(active&&!paused&&!document.hidden){if(useTrack)playNative();else recover()}});
-export function tick(){if(!active)return false;let now=performance.now();if(!paused&&!document.hidden){let delta=Math.max(0,(now-last)/1000);if(settle>0){const wait=Math.min(delta,settle);settle-=wait;delta-=wait;if(!settle&&useTrack){try{track.currentTime=time}catch{}track.muted=false;if(track.paused)playNative()}}time+=delta;if(time-stored>=1)remember(time>=END);if(!settle&&useTrack&&!requesting&&time>0.5&&time<END-.3){if(track.paused||track.error||(time>2&&track.currentTime===0)){useTrack=false;track.pause();sound()}else if(track.readyState>=2&&Math.abs(track.currentTime-time)>.55)track.currentTime=time}}last=now;mix(time);return time>=END}
+export function begin(){time=saved;settle=time>0?1.3:0;frame=-1;last=performance.now();active=true;waitingSeat=false;paused=false;prepareCinema();useTrack=!!track&&!track.error;if(useTrack){track.muted=false;if(!settle)playNative()}else mix(time)}
+export function stop(){remember(time>=END);active=false;waitingSeat=false;if(track)track.pause();useTrack=false;endBuffer();silence();frame=-1;paused=false}
+export function pause(value){if(!value)unlock();paused=value;remember();last=performance.now();if(useTrack){if(value)track.pause();else if(!settle)playNative()}mix(time)}
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(!active)return;remember();if(useTrack){if(document.hidden)track.pause();else if(!paused&&!settle)playNative()}else if(!paused&&!document.hidden)recover();mix(time)});
+window.addEventListener('pagehide',()=>{remember();endBuffer();if(track)track.pause();if(master)master.gain.value=0});
+window.addEventListener('pageshow',()=>{last=performance.now();if(active&&!paused&&!document.hidden){if(useTrack&&!settle)playNative();else recover()}});
+export function tick(){if(!active)return false;let now=performance.now();if(!paused&&!document.hidden){let delta=Math.max(0,(now-last)/1000);if(settle>0){const wait=Math.min(delta,settle);settle-=wait;delta-=wait;if(!settle&&useTrack)playNative()}time+=delta;if(time-stored>=1)remember(time>=END);if(!settle&&useTrack&&!requesting&&time>0.5&&time<END-.3){if(track.paused||track.error||(time>2&&track.readyState>=2&&track.currentTime===0)){useTrack=false;track.pause()}else if(track.readyState>=2&&Math.abs(track.currentTime-time)>.55)track.currentTime=time}}last=now;mix(time);return time>=END}
 export function dim(){return active?.84*ease((1.3-settle)/1.3)*ease(time/2.55)*(1-ease((time-(END-3))/3)):0}
 // Two independent exposures. The incoming camera is already moving during the dissolve.
 const buffer=document.createElement('canvas');buffer.width=500;buffer.height=240;const prev=buffer.getContext('2d');
