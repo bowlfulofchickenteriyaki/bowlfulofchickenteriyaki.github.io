@@ -1,4 +1,4 @@
-// The last train to the sea — 250 × 120, 20 fps, 110 seconds including titles
+// The last train to the sea — 250 × 120, 20 fps, 115 seconds including titles
 const plate=document.createElement('canvas');plate.width=250;plate.height=120;
 const art=document.createElement('canvas');art.width=250;art.height=120;const stage=plate.getContext('2d');let c=art.getContext('2d');const ink='#12132d',cream='#fff1cb',sin=Math.sin,cos=Math.cos,round=Math.round;
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>clamp(x)**2*(3-2*clamp(x)),rand=n=>{let f=sin(n*33.43+3)*15747;return f-Math.floor(f)},mod=(x,y)=>(x%y+y)%y;
@@ -122,7 +122,7 @@ function silence(){if(!master)return;let bus=master;bus.gain.setTargetAtTime(0,a
 function mix(t){if(!master)return;let rail=(.18+.82*ease(t/5))*(1-ease((t-55)/10))*(1-.7*ease((t-6)/3)+.7*ease((t-10)/4)),surf=ease((t-44)/16),grass=1-ease((t-6)/7)+.48*ease((t-65)/10),wave=.5+.38*sin(t*1.35)+.12*sin(t*2.1),beat=mod(t,.69),tap=Math.exp(-beat*18)+.73*Math.exp(-mod(t-.135,.69)*21);
 let chirp=(x,p)=>Math.max(0,sin(x*6.28/p))**6*Number(mod(x,2.7)<1.3);
 let values=[.49*rail,.29*rail*tap,.16*surf*wave+.022*rail,.26*surf*(1-wave*.58),.078*grass*chirp(t,.158),.05*grass*chirp(t+1.5,.193)];
-levels.forEach((g,i)=>g.setTargetAtTime(values[i],audio.currentTime,.022));master.gain.setTargetAtTime(paused||document.hidden?0:ease(t/2)*(1-(.56*ease((t-85)/6)+.44*ease((t-104)/5))),audio.currentTime,.055)}
+levels.forEach((g,i)=>g.setTargetAtTime(values[i],audio.currentTime,.022));master.gain.setTargetAtTime(paused||document.hidden?0:ease(t/2)*(1-(.56*ease((t-85)/6)+.44*ease((t-108)/6))),audio.currentTime,.055)}
 export function begin(){time=0;frame=-1;last=performance.now();active=true;paused=false;sound()}
 export function stop(){active=false;silence();frame=-1;paused=false}
 export function pause(value){if(!value)unlock();paused=value;last=performance.now();mix(time)}
@@ -145,28 +145,26 @@ case 7:camera(1.18-.16*u,107+18*u,68-8*u,()=>coast(t));break;
 case 8:camera(1.52-.52*u,125,78-18*u,()=>finale(t));break}
 c.restore()}
 const shots=[0,11,15.5,23.5,35,43,55,65,75,90];
-// A slow roll over the same sea. The last pair of paw prints settles on centre.
-const END=110;
+// A slow roll over the same sea. Two paw prints follow the signature.
+const END=115;
+const dedication=[["현진이!!",0,29],["이건 내가 틈틈히 업데이트 해둘게",48,23],["현진이에게 좀 재미있는 곳이",150,24],["되길 바라며!!",192,24],["항상 고맙고 보고싶은",290,23],["내 마음이 닿았으면 좋겠다~~",332,23],["엄청 마니 사랑행~ ㅋㅋ",386,24],["현진이가 너무너무 소중한",513,23],["우정이가 만들었음!!",559,26]];
+// A constant-speed credit roll, easing to a stop on the signature.
 function credits(ctx,t){
- const a=t-88;
- ctx.save();ctx.fillStyle='#08091d';ctx.fillRect(0,0,500,240);
- const opacity=ease(a/1.4)*(1-ease((a-19.5)/2));
- ctx.globalAlpha=opacity;
- const grad=ctx.createLinearGradient(0,0,0,240);grad.addColorStop(0,'#08091d');grad.addColorStop(.76,'#181b40');grad.addColorStop(1,'#4a3556');ctx.fillStyle=grad;ctx.fillRect(0,0,500,240);
- for(let i=0;i<96;i++){let x=round(rand(43+i)*500),y=round(rand(604+i)*215);if(x>80&&x<420&&i%5)continue;ctx.globalAlpha=opacity*(.27+.21*sin(i+a*1.7));ctx.fillStyle=cream;ctx.fillRect(x,y,2,2);if(i%13===0){ctx.fillRect(x-2,y,6,2);ctx.fillRect(x,y-2,2,6)}}
- ctx.globalAlpha=opacity;ctx.fillStyle='#0e1634';ctx.fillRect(0,215,500,25);
- for(let j=0;j<64;j++){ctx.fillStyle=j%5?'#253058':'#65557d';ctx.fillRect(round(rand(j*9)*500+4*sin(a+j)),216+round(rand(j+33)*23),4+round(rand(j)*17),2)}
+ const a=t-88,opacity=ease(a/1.2)*(1-ease((a-24.7)/2));
+ ctx.save();ctx.fillStyle='#08091d';ctx.fillRect(0,0,500,240);ctx.globalAlpha=opacity;
+ const bg=ctx.createLinearGradient(0,0,0,240);bg.addColorStop(0,'#030309');bg.addColorStop(.74,'#070914');bg.addColorStop(1,'#0e1021');ctx.fillStyle=bg;ctx.fillRect(0,0,500,240);
+ for(let i=0;i<30;i++){const x=round(rand(i+345)*52),y=round(rand(66+i)*240);ctx.fillStyle='#9caddb';ctx.globalAlpha=opacity*(.24+.14*sin(i+a*.7));ctx.fillRect(i%2?x:500-x,y,2,2)}
+ const tail=clamp((a-22)/1.6),top=262-30*Math.min(22,a)-48*(tail-tail*tail/2);
  ctx.textAlign='center';ctx.textBaseline='middle';
- let top=round(260-Math.min(650,a*36));
- function title(s,y,size,color=cream){const b=y+top;if(b<0||b>240)return;ctx.globalAlpha=opacity*ease(b/30)*ease((240-b)/38);ctx.font='bold '+size+'px "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", sans-serif';ctx.fillStyle=color;ctx.fillText(s,250,b,440)}
- const warm='#eda282';
- title('바다로 가는 밤기차',0,31);title('N I G H T    C O A S T    E X P R E S S',36,13,'#b6c1e7');
- title('출 연',103,17,warm);title('두 사람',136,24);title('하얀 진돗개와 작은 치와와',172,22);
- title('소 리',239,17,warm);title('기차 바퀴  ·  풀벌레  ·  파도',273,21);
- title('제 작',337,17,warm);title('달잠극장',371,25);
- const y=top+493;ctx.globalAlpha=opacity*ease((240-y)/34);
+ for(const [text,row,size] of dedication){
+   const y=top+row;if(y<0||y>240)continue;
+   ctx.globalAlpha=opacity*ease(y/35)*ease((240-y)/35);
+   ctx.font='600 '+size+'px "AppleMyungjo", "Noto Serif CJK KR", "Nanum Myeongjo", "Apple SD Gothic Neo", "Malgun Gothic", serif';
+   ctx.fillStyle=row===559||row===0?'#ffdda9':'#fff6e7';ctx.fillText(text,250,round(y),444)
+ }
+ const y=round(top+609);ctx.globalAlpha=opacity*ease((240-y)/36);
  function paw(x,h,size,col){ctx.save();ctx.translate(x,h);ctx.scale(size,size);ctx.fillStyle=col;for(let [u,v,w,b] of [[-9,-8,4,5],[-4,-12,4,6],[2,-12,4,6],[7,-8,4,5],[-4,-4,8,3],[-7,-1,14,6],[-6,5,5,2],[1,5,5,2]])ctx.fillRect(u,v,w,b);ctx.restore()}
- paw(235,y,1.2,cream);paw(265,y-5,.9,'#dd996f');title('끝',531,23);ctx.restore()
+ paw(235,y,1.2,cream);paw(265,y-5,.9,'#dd996f');ctx.restore()
 }
 function render(t){let i=0;while(i<8&&t>=shots[i+1])i++;let start=shots[i],d=i===1||i===2||i===4?.78:1.45,age=t-start;
 if(i&&age<d){view(i-1,t-shots[i-1]);prev.drawImage(plate,0,0);view(i,age);
