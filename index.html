@@ -47,6 +47,11 @@ body #tray button:active{background:#819fc5;color:white}
 #tray:not([hidden])~nav{bottom:calc(var(--bottom) + 66px)}
 #tray:not([hidden])~#notice{bottom:calc(var(--bottom) + 120px)}
 </style>
+  <link rel="preload" as="image" href="./frame-preview.png" fetchpriority="high">
+  <link rel="preload" as="image" href="./shirt-front.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./shirt-back.webp" fetchpriority="high">
+  <link rel="preload" href="./visitor.glb?v=short10" as="fetch" crossorigin>
+  <link rel="modulepreload" href="./cinema-seating.js?v=50">
   <link rel="modulepreload" href="./three-BRIx_h0G.js">
   <link rel="modulepreload" href="./three-core-D9rxyiXL.js">
   <script type="module">
@@ -56,7 +61,7 @@ body #tray button:active{background:#819fc5;color:white}
       loading.querySelector('a').hidden = false;
     }
     const timer = setTimeout(showError, 15000);
-    import('./cinema-seating.js?v=49').then(() => {
+    import('./cinema-seating.js?v=50').then(module => module.roomReady).then(() => {
       loading.hidden = true;
     }).catch(error => {
       console.error(error);
@@ -100,6 +105,6 @@ body #tray button:active{background:#819fc5;color:white}
 <div id="credits">Claude Debussy · Arabesque No. 1<br>피아노 Patrizia Prati · <a href="https://commons.wikimedia.org/wiki/File:Claude_Debussy_-_Premi%C3%A8re_Arabesque_-_Patrizia_Prati.ogg" target="_blank" rel="noopener">원본</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · 도입부 무음 제거 · OGG → MP3</div>
 <div id="cdnote" role="status"></div>
 </dialog>
-<dialog id="portrait" aria-label="책상 위 액자"><img id="largePrint" src="./train-portrait.png" width="1086" height="1448" fetchpriority="low" decoding="async" alt="지하철에서 함께 찍은 두 사람의 픽셀 캐릭터 그림"><button aria-label="사진 닫기">×</button></dialog>
+<dialog id="portrait" aria-label="책상 위 액자"><img id="largePrint" loading="lazy" src="./train-portrait.png" width="1086" height="1448" fetchpriority="low" decoding="async" alt="지하철에서 함께 찍은 두 사람의 픽셀 캐릭터 그림"><button aria-label="사진 닫기">×</button></dialog>
 </body>
 </html>
