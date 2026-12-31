@@ -1,6 +1,6 @@
 // The last train to the sea — 250 × 120, 20 fps, 90 seconds
 const plate=document.createElement('canvas');plate.width=250;plate.height=120;
-const c=plate.getContext('2d'), ink='#12132d',cream='#fff1cb',sin=Math.sin,cos=Math.cos,round=Math.round;
+const art=document.createElement('canvas');art.width=250;art.height=120;const stage=plate.getContext('2d');let c=art.getContext('2d');const ink='#12132d',cream='#fff1cb',sin=Math.sin,cos=Math.cos,round=Math.round;
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>clamp(x)**2*(3-2*clamp(x)),rand=n=>{let f=sin(n*33.43+3)*15747;return f-Math.floor(f)},mod=(x,y)=>(x%y+y)%y;
 let time=0,frame=-1,active=false,paused=false,last=0;
 function r(x,y,w,h,col){c.fillStyle=col;c.fillRect(round(x),round(y),round(w),round(h))}
@@ -105,22 +105,29 @@ export function tick(){if(!active)return false;let now=performance.now();if(!pau
 export function dim(){return active?.84*ease(time/2.55)*(1-ease((time-87)/3)):0}
 // Two independent exposures. The incoming camera is already moving during the dissolve.
 const buffer=document.createElement('canvas');buffer.width=250;buffer.height=120;const prev=buffer.getContext('2d');
-function camera(scale,x,y,paint){c.save();c.translate(125,60);c.scale(scale,scale);c.translate(-x,-y);paint();c.restore()}
+function camera(scale,x,y,paint){paint();stage.imageSmoothingEnabled=false;stage.drawImage(art,round(125-x*scale),round(60-y*scale),round(250*scale),round(120*scale))}
 function view(i,t){c.save();c.imageSmoothingEnabled=false;r(0,0,250,120,'#0e1029');const u=ease(t/(shots[i+1]-shots[i]));
 switch(i){
-case 0:camera(1.05+.25*u,120+22*u,62+11*u,()=>platform(Math.max(0,t-1)));break;
+case 0:camera(1.05+.24*u,120+22*u,62+10*u,()=>platform(Math.max(0,t-1)));break;
 case 1:camera(1.16-.13*u,136-11*u,66-6*u,()=>wheels(t));break;
 case 2:camera(1.24-.22*u,104+22*u,66-6*u,()=>bridge(t));break;
 case 3:camera(1+.29*u,125,60+8*u,()=>aisle(t));break;
-case 4:camera(1.22-.12*u,104+28*u,68-3*u,()=>dogs(t));break;
-case 5:camera(1.19+.41*u,125,58-11*u,()=>reveal(t));break;
+case 4:camera(1.15-.06*u,110+22*u,66-3*u,()=>dogs(t));break;
+case 5:camera(1.04+.49*u,125,60-13*u,()=>reveal(t));break;
 case 6:camera(1.25-.24*u,142-17*u,68-8*u,()=>headland(t));break;
 case 7:camera(1.18-.16*u,107+18*u,68-8*u,()=>coast(t));break;
 case 8:camera(1.52-.52*u,125,78-18*u,()=>finale(t));break}
 c.restore()}
 const shots=[0,11,15.5,23.5,35,43,55,65,75,90];
-function render(t){let i=0;while(i<8&&t>=shots[i+1])i++;let start=shots[i],d=i===1||i===2?.78:1.45,age=t-start;
-if(i&&age<d){view(i-1,t-shots[i-1]);prev.drawImage(plate,0,0);view(i,age);c.globalAlpha=1-ease(age/d);c.drawImage(buffer,0,0);c.globalAlpha=1}else view(i,age);
-const fade=Math.max(1-ease((t-1.4)/1.75),ease((t-85.5)/2.25));if(fade>0){c.globalAlpha=fade;r(0,0,250,120,'#08091d');c.globalAlpha=1}}
+function render(t){let i=0;while(i<8&&t>=shots[i+1])i++;let start=shots[i],d=i===1||i===2||i===4?.78:1.45,age=t-start;
+if(i&&age<d){view(i-1,t-shots[i-1]);prev.drawImage(plate,0,0);view(i,age);
+const u=ease(age/d);
+if(i===4||i===1||i===5){
+// A nearby window pillar, or the tunnel mouth, hides the cut as it passes.
+const w=i===5?182:22,edge=round(250+w-u*(250+2*w));
+stage.save();stage.beginPath();stage.rect(0,0,Math.max(0,edge),120);stage.clip();stage.drawImage(buffer,0,0);stage.restore();
+stage.fillStyle=i===5?'#090b23':'#211b34';stage.fillRect(edge-w,0,w*2,120);stage.fillStyle='#443450';stage.fillRect(edge-w,0,3,120);stage.fillStyle='#15132a';stage.fillRect(edge+w-4,0,4,120)
+}else{stage.globalAlpha=1-u;stage.drawImage(buffer,0,0);stage.globalAlpha=1}}else view(i,age);
+const fade=Math.max(1-ease((t-1.4)/1.75),ease((t-85.5)/2.25));if(fade>0){stage.globalAlpha=fade;stage.fillStyle='#08091d';stage.fillRect(0,0,250,120);stage.globalAlpha=1}}
 export function project(ctx){if(!active)return false;let key=Math.floor(time*20);if(key!==frame){frame=key;render(key/20)}
 ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(plate,0,0,500,240);ctx.restore();return true}
