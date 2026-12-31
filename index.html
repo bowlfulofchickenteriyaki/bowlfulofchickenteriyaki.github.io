@@ -9,6 +9,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="심야의 방을 둘러보고, 강아지와 시간을 보내고, 작은 극장에서 달빛 아래 펼쳐지는 영화를 감상하세요.">
 <title>bowlfulofchickenteriyaki</title>
+<style>
+#deck.classic{font:600 16px/1.25 "Helvetica Neue",Arial,sans-serif}
+#deck.classic #trackhead{font-size:15px;letter-spacing:0;padding:8px 14px;background:linear-gradient(#fefefe,#cad1db);color:#263446;text-shadow:0 1px white;border-bottom:1px solid #8b99ac}
+#deck.classic #total{color:#fff;background:#657b99;padding:2px 9px;border-radius:14px;text-shadow:0 -1px #465670}
+#deck.classic #tracks button{font:600 15px "Helvetica Neue",Arial,sans-serif;padding:0 10px}
+#deck.classic #tracks button:active{transform:none;background:#1268dc;color:white}
+#deck.classic #tracks p:before{content:"MP3  ·  M4A";display:block;font:bold 14px Arial;color:#355581;margin-bottom:5px}
+#deck.classic #cdnote{border-top:1px solid #aab5c3}
+</style>
   <script type="module" crossorigin src="./index-nzObBvuX.js"></script>
   <link rel="stylesheet" crossorigin href="./index-CVRYVEIR.css">
 </head>
@@ -38,15 +47,14 @@
 </nav>
 <nav id="restControls" aria-label="침대" hidden><button id="wake" aria-label="일어나기">×</button></nav>
 <nav id="controls" aria-label="영화" hidden><button id="pause" aria-label="일시정지">Ⅱ</button><button id="up" aria-label="일어나기">×</button></nav>
-<dialog id="deck" aria-label="음악 보관함">
+<dialog class="classic" id="deck" aria-label="음악 보관함">
 <header><canvas width="105" height="9" id="cdtitle" aria-label="NIGHT DISC"></canvas><button id="shut" aria-label="닫기">×</button></header>
 <div id="lcd"><canvas id="silver" width="48" height="48"></canvas><div><small id="number">NO DISC</small><strong id="nowTitle">음악을 추가해 주세요</strong><div id="meter"></div><output id="timer">00:00 / 00:00</output></div></div>
 <div id="cdkeys"><button id="previous" aria-label="이전 곡">◀◀</button><button id="toggle" aria-label="재생">▶</button><button id="next" aria-label="다음 곡">▶▶</button><button id="plus" aria-label="음악 추가">＋ ADD</button></div>
-<div id="trackhead">TRACK LIST <span id="total">00</span></div>
+<div id="trackhead">Playlist <span id="total">00</span></div>
 <section id="tracks"></section>
 <div id="cdnote" role="status"></div>
 </dialog>
 <dialog id="portrait" aria-label="책상 위 액자"><img id="largePrint" src="./train-portrait.png" width="1086" height="1448" fetchpriority="low" decoding="async" alt="지하철에서 함께 찍은 두 사람의 픽셀 캐릭터 그림"><button aria-label="사진 닫기">×</button></dialog>
 </body>
 </html>
-
