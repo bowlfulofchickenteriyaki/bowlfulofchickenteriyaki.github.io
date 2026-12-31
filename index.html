@@ -47,6 +47,9 @@ body #tray button:active{background:#819fc5;color:white}
 #tray:not([hidden])~nav{bottom:calc(var(--bottom) + 66px)}
 #tray:not([hidden])~#notice{bottom:calc(var(--bottom) + 120px)}
 </style>
+  <script type="importmap">
+    {"imports":{"./coast-credits.js?v=direct":"./coast-credits.js?v=47"}}
+  </script>
   <link rel="modulepreload" href="./three-BRIx_h0G.js">
   <link rel="modulepreload" href="./three-core-D9rxyiXL.js">
   <script type="module">
@@ -56,7 +59,7 @@ body #tray button:active{background:#819fc5;color:white}
       loading.querySelector('a').hidden = false;
     }
     const timer = setTimeout(showError, 15000);
-    import('./cinema-seating.js?v=46').then(() => {
+    import('./cinema-seating.js?v=47').then(() => {
       loading.hidden = true;
     }).catch(error => {
       console.error(error);
