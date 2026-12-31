@@ -47,8 +47,23 @@ body #tray button:active{background:#819fc5;color:white}
 #tray:not([hidden])~nav{bottom:calc(var(--bottom) + 66px)}
 #tray:not([hidden])~#notice{bottom:calc(var(--bottom) + 120px)}
 </style>
-  <script type="module" crossorigin src="./assets/index-BVZ9IYSF.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CVRYVEIR.css">
+  <link rel="modulepreload" href="./three-BRIx_h0G.js">
+  <link rel="modulepreload" href="./three-core-D9rxyiXL.js">
+  <script type="module">
+    const loading = document.getElementById('loading');
+    function showError() {
+      loading.querySelector('span').textContent = '화면을 열지 못했어요. 연결을 확인해 주세요.';
+      loading.querySelector('a').hidden = false;
+    }
+    const timer = setTimeout(showError, 15000);
+    import('./assets/main-BnNdN1GM.js?v=20').then(() => {
+      loading.hidden = true;
+    }).catch(error => {
+      console.error(error);
+      showError();
+    }).finally(() => clearTimeout(timer));
+  </script>
+  <link rel="stylesheet" crossorigin href="./index-CVRYVEIR.css">
 </head>
 <body>
 <input id="track" multiple type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
